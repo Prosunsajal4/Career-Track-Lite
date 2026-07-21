@@ -5,6 +5,8 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const authRoutes = require("./routes/auth");
+const applicationRoutes = require("./routes/applications");
+const dashboardRoutes = require("./routes/dashboard");
 
 const app = express();
 
@@ -16,6 +18,8 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/applications", applicationRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err.stack);

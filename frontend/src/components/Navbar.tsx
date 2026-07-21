@@ -16,6 +16,8 @@ export default function Navbar() {
       <div style={styles.links}>
         {user ? (
           <>
+            <Link to="/dashboard" style={styles.link}>Dashboard</Link>
+            <Link to="/applications" style={styles.link}>Applications</Link>
             <span style={styles.user}>{user.name}</span>
             <button onClick={handleLogout} style={styles.logoutBtn}>Logout</button>
           </>
