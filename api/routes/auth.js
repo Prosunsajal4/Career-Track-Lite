@@ -8,10 +8,10 @@ const router = Router();
 
 router.post("/register", async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { email, password } = req.body;
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ error: "All fields are required" });
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password are required" });
     }
 
     if (password.length < 6) {
@@ -26,7 +26,7 @@ router.post("/register", async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = await prisma.user.create({
-      data: { name, email, passwordHash },
+      data: { email, passwordHash, name: email.split("@")[0] },
     });
 
     const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
@@ -35,7 +35,7 @@ router.post("/register", async (req, res) => {
 
     res.status(201).json({
       token,
-      user: { id: user.id, name: user.name, email: user.email },
+      user: { id: user.id, email: user.email },
     });
   } catch (err) {
     console.error(err);
@@ -67,7 +67,7 @@ router.post("/login", async (req, res) => {
 
     res.json({
       token,
-      user: { id: user.id, name: user.name, email: user.email },
+      user: { id: user.id, email: user.email },
     });
   } catch (err) {
     console.error(err);
@@ -87,7 +87,7 @@ router.get("/me", async (req, res) => {
 
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true, name: true, email: true },
+      select: { id: true, email: true },
     });
 
     if (!user) {

@@ -20,38 +20,47 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(localStorage.getItem("token"));
+  const [token, setToken] = useState<string | null>(() => {
+    try { return localStorage.getItem("token"); } catch { return null; }
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (token) {
-      api.get("/auth/me")
-        .then((res) => setUser(res.data.user))
-        .catch(() => {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          setToken(null);
-        })
-        .finally(() => setLoading(false));
-    } else {
+    if (!token) {
       setLoading(false);
+      return;
     }
+    
+    api.get("/auth/me")
+      .then((res) => {
+        setUser(res.data.user);
+        setLoading(false);
+      })
+      .catch(() => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        setToken(null);
+        setUser(null);
+        setLoading(false);
+      });
   }, [token]);
 
   const login = async (email: string, password: string) => {
     const res = await api.post("/auth/login", { email, password });
-    localStorage.setItem("token", res.data.token);
-    localStorage.setItem("user", JSON.stringify(res.data.user));
-    setToken(res.data.token);
-    setUser(res.data.user);
+    const { token: newToken, user: userData } = res.data;
+    localStorage.setItem("token", newToken);
+    localStorage.setItem("user", JSON.stringify(userData));
+    setToken(newToken);
+    setUser(userData);
   };
 
   const register = async (email: string, password: string) => {
     const res = await api.post("/auth/register", { email, password });
-    localStorage.setItem("token", res.data.token);
-    localStorage.setItem("user", JSON.stringify(res.data.user));
-    setToken(res.data.token);
-    setUser(res.data.user);
+    const { token: newToken, user: userData } = res.data;
+    localStorage.setItem("token", newToken);
+    localStorage.setItem("user", JSON.stringify(userData));
+    setToken(newToken);
+    setUser(userData);
   };
 
   const logout = () => {

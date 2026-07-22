@@ -9,21 +9,26 @@ router.use(auth);
 
 router.post("/", async (req, res) => {
   try {
-    const { companyName, jobTitle, jobUrl, source, status, applicationDate, notes } = req.body;
+    const { company, companyName, title, jobTitle, link, jobUrl, location, source, status, appliedDate, applicationDate, notes } = req.body;
 
-    if (!companyName || !jobTitle || !applicationDate) {
-      return res.status(400).json({ error: "Company name, job title and application date are required" });
+    const companyNameVal = company || companyName;
+    const jobTitleVal = title || jobTitle;
+    const jobUrlVal = link || jobUrl || null;
+    const applicationDateVal = appliedDate || applicationDate;
+
+    if (!companyNameVal || !jobTitleVal) {
+      return res.status(400).json({ error: "Company name and job title are required" });
     }
 
     const app = await prisma.application.create({
       data: {
         userId: req.userId,
-        companyName,
-        jobTitle,
-        jobUrl: jobUrl || null,
+        companyName: companyNameVal,
+        jobTitle: jobTitleVal,
+        jobUrl: jobUrlVal,
         source: source || "Other",
         status: status || "Saved",
-        applicationDate: new Date(applicationDate),
+        applicationDate: applicationDateVal ? new Date(applicationDateVal) : new Date(),
         notes: notes || null,
       },
     });
@@ -62,7 +67,21 @@ router.get("/", async (req, res) => {
 
     const apps = await prisma.application.findMany({ where, orderBy });
 
-    res.json(apps);
+    // Transform to frontend-friendly format
+    const transformed = apps.map(app => ({
+      id: app.id,
+      company: app.companyName,
+      title: app.jobTitle,
+      location: "",
+      link: app.jobUrl,
+      source: app.source,
+      status: app.status?.toLowerCase() || "saved",
+      appliedDate: app.applicationDate?.toISOString() || app.createdAt.toISOString(),
+      notes: app.notes,
+      createdAt: app.createdAt.toISOString(),
+    }));
+
+    res.json(transformed);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Server error" });
@@ -79,7 +98,18 @@ router.get("/:id", async (req, res) => {
       return res.status(404).json({ error: "Application not found" });
     }
 
-    res.json(app);
+    res.json({
+      id: app.id,
+      company: app.companyName,
+      title: app.jobTitle,
+      location: "",
+      link: app.jobUrl,
+      source: app.source,
+      status: app.status?.toLowerCase() || "saved",
+      appliedDate: app.applicationDate?.toISOString() || app.createdAt.toISOString(),
+      notes: app.notes,
+      createdAt: app.createdAt.toISOString(),
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Server error" });
@@ -96,22 +126,38 @@ router.patch("/:id", async (req, res) => {
       return res.status(404).json({ error: "Application not found" });
     }
 
-    const { companyName, jobTitle, jobUrl, source, status, applicationDate, notes } = req.body;
+    const { company, companyName, title, jobTitle, link, jobUrl, source, status, appliedDate, applicationDate, notes } = req.body;
+
+    const companyNameVal = company || companyName;
+    const jobTitleVal = title || jobTitle;
+    const jobUrlVal = link !== undefined ? (link || null) : (jobUrl !== undefined ? (jobUrl || null) : undefined);
+    const applicationDateVal = appliedDate || applicationDate;
 
     const updated = await prisma.application.update({
       where: { id: req.params.id },
       data: {
-        ...(companyName && { companyName }),
-        ...(jobTitle && { jobTitle }),
-        ...(jobUrl !== undefined && { jobUrl: jobUrl || null }),
+        ...(companyNameVal && { companyName: companyNameVal }),
+        ...(jobTitleVal && { jobTitle: jobTitleVal }),
+        ...(jobUrlVal !== undefined && { jobUrl: jobUrlVal }),
         ...(source && { source }),
-        ...(status && { status }),
-        ...(applicationDate && { applicationDate: new Date(applicationDate) }),
+        ...(status && { status: status.charAt(0).toUpperCase() + status.slice(1) }),
+        ...(applicationDateVal && { applicationDate: new Date(applicationDateVal) }),
         ...(notes !== undefined && { notes: notes || null }),
       },
     });
 
-    res.json(updated);
+    res.json({
+      id: updated.id,
+      company: updated.companyName,
+      title: updated.jobTitle,
+      location: "",
+      link: updated.jobUrl,
+      source: updated.source,
+      status: updated.status?.toLowerCase() || "saved",
+      appliedDate: updated.applicationDate?.toISOString() || updated.createdAt.toISOString(),
+      notes: updated.notes,
+      createdAt: updated.createdAt.toISOString(),
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Server error" });
