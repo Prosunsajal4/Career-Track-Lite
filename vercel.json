@@ -1,7 +1,6 @@
 {
-  "buildCommand": "npm install && cd frontend && npm install && npm run build",
+  "buildCommand": "npx prisma generate && cd frontend && npm install && npm run build",
   "outputDirectory": "frontend/dist",
-  "installCommand": "npm install",
   "rewrites": [
     { "source": "/api/:match*", "destination": "/api" }
   ],
