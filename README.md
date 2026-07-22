@@ -4,9 +4,8 @@ A full-stack job application tracking system that helps you manage and monitor y
 
 ## Live Links
 
-- **Frontend:** [https://careertrack-lite.vercel.app](https://careertrack-lite.vercel.app)
-- **Backend/API:** [https://careertrack-lite-api.onrender.com](https://careertrack-lite-api.onrender.com)
-- **API Health:** [https://careertrack-lite-api.onrender.com/api/health](https://careertrack-lite-api.onrender.com/api/health)
+- **Frontend + API:** [https://careertrack-lite-two.vercel.app](https://careertrack-lite-two.vercel.app)
+- **API Health:** [https://careertrack-lite-two.vercel.app/api/health](https://careertrack-lite-two.vercel.app/api/health)
 
 ## Features
 
@@ -30,7 +29,7 @@ A full-stack job application tracking system that helps you manage and monitor y
 | Database | PostgreSQL (Neon) + Prisma ORM |
 | Auth | JWT + bcryptjs |
 | AI | OpenAI API |
-| Deploy | Vercel (frontend) + Render (backend) + Neon (database) |
+| Deploy | Vercel (frontend + API) + Neon (database) |
 
 ## Local Installation
 
@@ -154,7 +153,7 @@ Career_Track_Lite/
 
 - Setting up Prisma with PostgreSQL on Windows required careful configuration of connection strings
 - Express 5 changes required adjusting error handling middleware
-- Configuring CORS properly for cross-origin requests between Vercel frontend and Render backend
+- Configuring Vercel deployment with serverless API and monorepo structure
 
 ## Known Limitations
 
