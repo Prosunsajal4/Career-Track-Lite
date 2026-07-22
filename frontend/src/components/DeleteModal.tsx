@@ -1,17 +1,23 @@
-interface Props {
-  message: string;
+export default function DeleteModal({ 
+  isOpen, 
+  onClose, 
+  onConfirm,
+  title = "Delete Application?" 
+}: {
+  isOpen: boolean;
+  onClose: () => void;
   onConfirm: () => void;
-  onCancel: () => void;
-}
+  title?: string;
+}) {
+  if (!isOpen) return null;
 
-export default function DeleteModal({ message, onConfirm, onCancel }: Props) {
   return (
     <div style={styles.overlay}>
       <div style={styles.modal}>
-        <h3 style={styles.title}>Confirm Delete</h3>
-        <p style={styles.message}>{message}</p>
+        <h3 style={styles.title}>{title}</h3>
+        <p style={styles.text}>Are you sure you want to delete this application? This action cannot be undone.</p>
         <div style={styles.actions}>
-          <button onClick={onCancel} style={styles.cancelBtn}>Cancel</button>
+          <button onClick={onClose} style={styles.cancelBtn}>Cancel</button>
           <button onClick={onConfirm} style={styles.deleteBtn}>Delete</button>
         </div>
       </div>
@@ -26,46 +32,50 @@ const styles: Record<string, React.CSSProperties> = {
     left: 0,
     right: 0,
     bottom: 0,
-    background: "rgba(0,0,0,0.5)",
+    background: "rgba(0,0,0,0.7)",
     display: "flex",
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
     zIndex: 1000,
   },
   modal: {
-    background: "#fff",
-    borderRadius: "8px",
-    padding: "24px",
+    background: "rgba(255,255,255,0.02)",
+    border: "1px solid rgba(255,255,255,0.1)",
+    borderRadius: "16px",
+    padding: "32px",
     maxWidth: "400px",
-    width: "90%",
+    width: "100%",
   },
   title: {
-    margin: "0 0 8px",
-    fontSize: "1.1rem",
+    fontSize: "1.25rem",
+    fontWeight: 600,
+    marginBottom: "12px",
   },
-  message: {
-    color: "#666",
-    fontSize: "0.95rem",
-    marginBottom: "20px",
+  text: {
+    color: "#888",
+    marginBottom: "24px",
   },
   actions: {
     display: "flex",
+    gap: "12px",
     justifyContent: "flex-end",
-    gap: "10px",
   },
   cancelBtn: {
-    padding: "8px 16px",
-    border: "1px solid #ddd",
-    borderRadius: "4px",
-    background: "#fff",
+    background: "rgba(255,255,255,0.05)",
+    border: "1px solid rgba(255,255,255,0.1)",
+    color: "#888",
+    padding: "10px 20px",
+    borderRadius: "12px",
     cursor: "pointer",
+    fontWeight: 500,
   },
   deleteBtn: {
-    padding: "8px 16px",
-    border: "none",
-    borderRadius: "4px",
-    background: "#e74c3c",
+    background: "#ef4444",
     color: "#fff",
+    border: "none",
+    padding: "10px 20px",
+    borderRadius: "12px",
     cursor: "pointer",
+    fontWeight: 600,
   },
 };

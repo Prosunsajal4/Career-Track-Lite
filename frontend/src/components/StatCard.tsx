@@ -1,47 +1,40 @@
-import type { ReactNode } from "react";
-
-interface Props {
-  title: string;
-  value: number | string;
-  color?: string;
-  icon?: ReactNode;
-}
-
-export default function StatCard({ title, value, color = "#3498db", icon }: Props) {
+export default function StatCard({ title, value, icon }: { title: string; value: number; icon: string }) {
   return (
-    <div style={{ ...styles.card, borderTop: `3px solid ${color}` }}>
-      <div style={styles.header}>
-        <span style={styles.title}>{title}</span>
-        {icon && <span style={{ color }}>{icon}</span>}
+    <div style={styles.card}>
+      <div style={styles.icon}>{icon}</div>
+      <div style={styles.content}>
+        <h3 style={styles.title}>{title}</h3>
+        <p style={styles.value}>{value}</p>
       </div>
-      <p style={{ ...styles.value, color }}>{value}</p>
     </div>
   );
 }
 
 const styles: Record<string, React.CSSProperties> = {
   card: {
-    background: "#fff",
-    borderRadius: "8px",
-    padding: "20px",
-    boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
-    minWidth: "140px",
-    flex: "1",
-  },
-  header: {
+    background: "rgba(255,255,255,0.02)",
+    border: "1px solid rgba(255,255,255,0.1)",
+    borderRadius: "16px",
+    padding: "24px",
     display: "flex",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: "8px",
+    gap: "16px",
+    boxShadow: "0 4px 6px -1px rgba(0,0,0,0.3)",
+  },
+  icon: {
+    fontSize: "2rem",
+  },
+  content: {
+    flex: 1,
   },
   title: {
     fontSize: "0.85rem",
-    color: "#666",
+    color: "#888",
     fontWeight: 500,
+    marginBottom: "4px",
   },
   value: {
-    fontSize: "1.8rem",
+    fontSize: "1.75rem",
     fontWeight: 700,
-    margin: 0,
   },
 };

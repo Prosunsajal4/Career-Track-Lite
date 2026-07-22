@@ -4,8 +4,8 @@ A full-stack job application tracking system that helps you manage and monitor y
 
 ## Live Links
 
-- **Frontend + API:** [https://careertrack-lite-two.vercel.app](https://careertrack-lite-two.vercel.app)
-- **API Health:** [https://careertrack-lite-two.vercel.app/api/health](https://careertrack-lite-two.vercel.app/api/health)
+- **Frontend + API:** [https://careertrack-lite-rm03slnuw-prosuns-projects.vercel.app](https://careertrack-lite-rm03slnuw-prosuns-projects.vercel.app)
+- **API Health:** [https://careertrack-lite-rm03slnuw-prosuns-projects.vercel.app/api/health](https://careertrack-lite-rm03slnuw-prosuns-projects.vercel.app/api/health)
 
 ## Features
 
@@ -16,7 +16,8 @@ A full-stack job application tracking system that helps you manage and monitor y
 - Search by company name or job title
 - Filter by status and source
 - Sort by date (newest/oldest)
-- AI-powered job description analyzer (bonus)
+- AI-powered job description analyzer
+- Modern dark theme UI
 - Responsive design
 - Ownership enforcement — users can only see their own data
 
@@ -167,4 +168,4 @@ Career_Track_Lite/
 - Email notifications for interview reminders
 - Export applications to CSV
 - Company research auto-fill
-- Dark mode support
+- Enhanced AI analysis with salary comparison

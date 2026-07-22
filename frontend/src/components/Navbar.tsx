@@ -1,33 +1,22 @@
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
+import { Link, useLocation } from "react-router-dom";
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const location = useLocation();
+  const isAuth = location.pathname !== "/" && !location.pathname.startsWith("/login") && !location.pathname.startsWith("/register");
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
+  if (!isAuth) return null;
 
   return (
     <nav style={styles.nav}>
-      <Link to="/" style={styles.brand}>CareerTrack Lite</Link>
+      <Link to="/dashboard" style={styles.logo}>
+        <span style={styles.logoMark}>C</span>
+        <span style={styles.logoText}>CareerTrack</span>
+        <span style={styles.logoSub}>Lite</span>
+      </Link>
       <div style={styles.links}>
-        {user ? (
-          <>
-            <Link to="/dashboard" style={styles.link}>Dashboard</Link>
-            <Link to="/applications" style={styles.link}>Applications</Link>
-            <Link to="/ai" style={styles.link}>AI Analyzer</Link>
-            <span style={styles.user}>{user.name}</span>
-            <button onClick={handleLogout} style={styles.logoutBtn}>Logout</button>
-          </>
-        ) : (
-          <>
-            <Link to="/login" style={styles.link}>Login</Link>
-            <Link to="/register" style={styles.registerBtn}>Register</Link>
-          </>
-        )}
+        <Link to="/dashboard" style={location.pathname === "/dashboard" ? styles.linkActive : styles.link}>Dashboard</Link>
+        <Link to="/applications" style={location.pathname === "/applications" ? styles.linkActive : styles.link}>Applications</Link>
+        <Link to="/ai" style={location.pathname === "/ai" ? styles.linkActive : styles.link}>AI Analyzer</Link>
       </div>
     </nav>
   );
@@ -38,46 +27,46 @@ const styles: Record<string, React.CSSProperties> = {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: "12px 24px",
-    background: "#1a1a2e",
+    padding: "16px 24px",
+    background: "rgba(255,255,255,0.02)",
+    borderBottom: "1px solid rgba(255,255,255,0.1)",
+    position: "sticky",
+    top: 0,
+    zIndex: 100,
+  },
+  logo: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    textDecoration: "none",
+  },
+  logoMark: {
+    fontSize: "1.5rem",
+    fontWeight: "800",
+  },
+  logoText: {
+    fontSize: "1.5rem",
+    fontWeight: "700",
     color: "#fff",
   },
-  brand: {
-    fontSize: "1.2rem",
-    fontWeight: 700,
-    color: "#fff",
-    textDecoration: "none",
+  logoSub: {
+    fontSize: "1rem",
+    color: "#8b5cf6",
+    fontWeight: "400",
   },
   links: {
     display: "flex",
-    alignItems: "center",
-    gap: "16px",
+    gap: "24px",
   },
   link: {
-    color: "#ccc",
+    color: "#888",
     textDecoration: "none",
-    fontSize: "0.95rem",
+    fontWeight: 500,
+    transition: "color 0.2s",
   },
-  user: {
-    color: "#aaa",
-    fontSize: "0.9rem",
-  },
-  logoutBtn: {
-    background: "transparent",
-    border: "1px solid #e74c3c",
-    color: "#e74c3c",
-    padding: "6px 14px",
-    borderRadius: "4px",
-    cursor: "pointer",
-    fontSize: "0.9rem",
-  },
-  registerBtn: {
-    background: "#3498db",
-    border: "none",
-    color: "#fff",
-    padding: "6px 14px",
-    borderRadius: "4px",
+  linkActive: {
+    color: "#8b5cf6",
     textDecoration: "none",
-    fontSize: "0.9rem",
+    fontWeight: 600,
   },
 };
