@@ -37,7 +37,7 @@ export default function LandingPage() {
         </div>
       </div>
       <footer style={styles.footer}>
-        Built by Tanvir Hasan | ID: 2024-1-60-123
+        Built by Prosun Mukherjee
       </footer>
     </div>
   );
