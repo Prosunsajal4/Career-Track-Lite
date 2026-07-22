@@ -3,20 +3,18 @@ import { useApplications } from "../contexts/ApplicationContext";
 
 export default function AIPage() {
   const { applications, analyzeApplication } = useApplications();
-  const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string>("");
   const [analysis, setAnalysis] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const selectedApp = applications?.find(a => a.id === selectedAppId);
-
   const handleAnalyze = async () => {
-    if (!selectedAppId) return;
+    if (!selectedId) return;
     setLoading(true);
     setError("");
     setAnalysis(null);
     try {
-      const result = await analyzeApplication(selectedAppId);
+      const result = await analyzeApplication(selectedId);
       setAnalysis(result);
     } catch (err: any) {
       setError(err.message || "Analysis failed");
@@ -25,202 +23,101 @@ export default function AIPage() {
   };
 
   return (
-    <div style={styles.page}>
-      <div style={styles.container}>
-        <h1 style={styles.title}>AI Job Analyzer</h1>
-        <p style={styles.subtitle}>Get insights and feedback on your applications</p>
+    <div style={s.page}>
+      <h1 style={s.title}>AI Analyzer</h1>
+      <p style={s.subtitle}>Get feedback on your application.</p>
 
-        <div style={styles.card}>
-          <div style={styles.selectSection}>
-            <h3 style={styles.selectTitle}>Select an Application</h3>
-            <select
-              value={selectedAppId || ""}
-              onChange={(e) => setSelectedAppId(e.target.value || null)}
-              style={styles.select}
-            >
-              <option value="">Choose an application...</option>
-              {applications?.map((app: any) => (
-                <option key={app.id} value={app.id}>
-                  {app.company} - {app.title}
-                </option>
-              ))}
-            </select>
-            {selectedApp && (
-              <div style={styles.appInfo}>
-                <h4>{selectedApp.company} - {selectedApp.title}</h4>
-                <span style={{ ...styles.statusBadge, backgroundColor: getStatusColor(selectedApp.status) }}>
-                  {selectedApp.status}
-                </span>
-              </div>
-            )}
+      <div style={s.card}>
+        <select
+          value={selectedId}
+          onChange={(e) => setSelectedId(e.target.value)}
+          style={s.select}
+        >
+          <option value="">Select application...</option>
+          {applications?.map((app: any) => (
+            <option key={app.id} value={app.id}>{app.company} — {app.title}</option>
+          ))}
+        </select>
+
+        {error && <div style={s.error}>{error}</div>}
+
+        <button
+          onClick={handleAnalyze}
+          disabled={!selectedId || loading}
+          style={s.btn}
+        >
+          {loading ? "Analyzing..." : "Analyze"}
+        </button>
+      </div>
+
+      {analysis && (
+        <div style={s.results}>
+          <div style={s.resultRow}>
+            <span style={s.resultLabel}>Score</span>
+            <span style={s.resultValue}>{analysis.score}/100</span>
           </div>
-
-          {error && <div style={styles.error}>{error}</div>}
-
-          <button
-            onClick={handleAnalyze}
-            disabled={!selectedAppId || loading}
-            style={styles.analyzeBtn}
-          >
-            {loading ? "Analyzing..." : "Analyze Application"}
-          </button>
-
-          {analysis && (
-            <div style={styles.results}>
-              <h3 style={styles.resultsTitle}>Analysis Results</h3>
-              <div style={styles.resultItem}>
-                <h4>Score</h4>
-                <p style={styles.score}>{analysis.score}/100</p>
-              </div>
-              <div style={styles.resultItem}>
-                <h4>Match</h4>
-                <p>{analysis.matchPercentage}% match</p>
-              </div>
-              {analysis.suggestions && (
-                <div style={styles.resultItem}>
-                  <h4>Suggestions</h4>
-                  <ul style={styles.suggestions}>
-                    {analysis.suggestions.map((s: string, i: number) => (
-                      <li key={i}>{s}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {analysis.strengths && (
-                <div style={styles.resultItem}>
-                  <h4>Strengths</h4>
-                  <ul style={styles.suggestions}>
-                    {analysis.strengths.map((s: string, i: number) => (
-                      <li key={i}>{s}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+          <div style={s.resultRow}>
+            <span style={s.resultLabel}>Match</span>
+            <span style={s.resultValue}>{analysis.matchPercentage}%</span>
+          </div>
+          {analysis.suggestions?.length > 0 && (
+            <div style={s.resultSection}>
+              <span style={s.resultLabel}>Suggestions</span>
+              <ul style={s.ul}>
+                {analysis.suggestions.map((item: string, i: number) => (
+                  <li key={i} style={s.li}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {analysis.strengths?.length > 0 && (
+            <div style={s.resultSection}>
+              <span style={s.resultLabel}>Strengths</span>
+              <ul style={s.ul}>
+                {analysis.strengths.map((item: string, i: number) => (
+                  <li key={i} style={s.li}>{item}</li>
+                ))}
+              </ul>
             </div>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
-function getStatusColor(status: string) {
-  switch (status) {
-    case "saved": return "#a3a3a3";
-    case "applied": return "#0ea5e9";
-    case "interview": return "#22c55e";
-    case "offer": return "#f59e0b";
-    case "rejected": return "#ef4444";
-    default: return "#a3a3a3";
-  }
-}
-
-const styles: Record<string, React.CSSProperties> = {
-  page: {
-    minHeight: "100vh",
-    background: "linear-gradient(135deg, #0a0a0a 0%, #111111 100%)",
-    padding: "24px",
-    color: "#fafafa",
-  },
-  container: {
-    maxWidth: "800px",
-    margin: "0 auto",
-  },
-  title: {
-    fontSize: "2rem",
-    fontWeight: 800,
-    textAlign: "center",
-    marginBottom: "12px",
-  },
-  subtitle: {
-    color: "#888",
-    textAlign: "center",
-    marginBottom: "48px",
-  },
+const s: Record<string, React.CSSProperties> = {
+  page: { padding: "24px", maxWidth: "480px", margin: "0 auto" },
+  title: { fontSize: "1.25rem", fontWeight: 600, marginBottom: "4px" },
+  subtitle: { fontSize: "0.875rem", color: "#666", marginBottom: "24px" },
   card: {
-    background: "rgba(255,255,255,0.02)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "16px",
-    padding: "32px",
-    boxShadow: "0 4px 6px -1px rgba(0,0,0,0.3)",
-  },
-  selectSection: {
-    marginBottom: "24px",
-  },
-  selectTitle: {
-    fontSize: "1.1rem",
-    fontWeight: 600,
-    marginBottom: "12px",
+    background: "#fafafa", border: "1px solid #e5e5e5",
+    borderRadius: "8px", padding: "16px", marginBottom: "24px",
+    display: "flex", flexDirection: "column", gap: "12px",
   },
   select: {
-    width: "100%",
-    padding: "12px 16px",
-    background: "rgba(255,255,255,0.05)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "12px",
-    color: "#fafafa",
-    fontSize: "1rem",
-    outline: "none",
-    cursor: "pointer",
-    marginBottom: "16px",
+    padding: "8px 12px", background: "#fff", border: "1px solid #e5e5e5",
+    borderRadius: "6px", fontSize: "0.8125rem", outline: "none",
   },
-  appInfo: {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    marginTop: "12px",
-  },
-  statusBadge: {
-    fontSize: "0.8rem",
-    fontWeight: 600,
-    padding: "6px 12px",
-    borderRadius: "9999px",
-    color: "#fff",
-    textTransform: "capitalize",
+  btn: {
+    background: "#111", color: "#fff", border: "none", padding: "10px",
+    borderRadius: "6px", fontSize: "0.8125rem", fontWeight: 500, cursor: "pointer",
   },
   error: {
-    background: "rgba(239, 68, 68, 0.1)",
-    border: "1px solid rgba(239, 68, 68, 0.3)",
-    color: "#f87171",
-    padding: "12px",
-    borderRadius: "12px",
-    marginBottom: "24px",
-  },
-  analyzeBtn: {
-    width: "100%",
-    background: "#8b5cf6",
-    color: "#fff",
-    border: "none",
-    padding: "14px",
-    borderRadius: "12px",
-    fontWeight: 600,
-    fontSize: "1rem",
-    cursor: "pointer",
-    transition: "all 0.2s ease",
-    marginBottom: "32px",
+    background: "#fef2f2", color: "#dc2626", padding: "10px 12px",
+    borderRadius: "6px", fontSize: "0.8125rem",
   },
   results: {
-    marginTop: "24px",
-    padding: "24px",
-    background: "rgba(255,255,255,0.03)",
-    borderRadius: "12px",
-    border: "1px solid rgba(255,255,255,0.1)",
+    background: "#fafafa", border: "1px solid #e5e5e5",
+    borderRadius: "8px", padding: "16px",
   },
-  resultsTitle: {
-    fontSize: "1.25rem",
-    fontWeight: 600,
-    marginBottom: "20px",
+  resultRow: {
+    display: "flex", justifyContent: "space-between", alignItems: "center",
+    padding: "8px 0", borderBottom: "1px solid #f0f0f0",
   },
-  resultItem: {
-    marginBottom: "16px",
-  },
-  score: {
-    fontSize: "2rem",
-    fontWeight: 800,
-    color: "#8b5cf6",
-  },
-  suggestions: {
-    margin: "8px 0 0 0",
-    paddingLeft: "20px",
-  },
+  resultLabel: { fontSize: "0.8125rem", color: "#666" },
+  resultValue: { fontSize: "0.875rem", fontWeight: 600 },
+  resultSection: { marginTop: "12px" },
+  ul: { margin: "4px 0 0 16px", padding: 0 },
+  li: { fontSize: "0.8125rem", color: "#666", marginBottom: "4px" },
 };

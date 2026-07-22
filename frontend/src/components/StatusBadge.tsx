@@ -1,23 +1,17 @@
 export default function StatusBadge({ status }: { status: string }) {
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "saved": return "#a3a3a3";
-      case "applied": return "#0ea5e9";
-      case "interview": return "#22c55e";
-      case "offer": return "#f59e0b";
-      case "rejected": return "#ef4444";
-      default: return "#a3a3a3";
-    }
+  const colors: Record<string, { bg: string; color: string }> = {
+    saved: { bg: "#f5f5f5", color: "#666" },
+    applied: { bg: "#eff6ff", color: "#2563eb" },
+    interview: { bg: "#f0fdf4", color: "#16a34a" },
+    offer: { bg: "#fefce8", color: "#d97706" },
+    rejected: { bg: "#fef2f2", color: "#dc2626" },
   };
+  const c = colors[status] || colors.saved;
 
   return (
     <span style={{
-      fontSize: "0.75rem",
-      fontWeight: 600,
-      padding: "4px 12px",
-      borderRadius: "9999px",
-      backgroundColor: getStatusColor(status),
-      color: "#fff",
+      fontSize: "0.6875rem", fontWeight: 500, padding: "2px 8px",
+      borderRadius: "4px", background: c.bg, color: c.color,
       textTransform: "capitalize",
     }}>
       {status}

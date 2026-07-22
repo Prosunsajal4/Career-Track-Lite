@@ -3,8 +3,15 @@ import { useAuth } from "../contexts/AuthContext";
 import { useApplications } from "../contexts/ApplicationContext";
 import { useEffect, useState } from "react";
 
+const badgeStyle = (status: string): React.CSSProperties => ({
+  fontSize: "0.6875rem", fontWeight: 500, padding: "2px 8px", borderRadius: "4px",
+  background: status === "applied" ? "#eff6ff" : status === "interview" ? "#f0fdf4" : status === "offer" ? "#fefce8" : status === "rejected" ? "#fef2f2" : "#f5f5f5",
+  color: status === "applied" ? "#2563eb" : status === "interview" ? "#16a34a" : status === "offer" ? "#d97706" : status === "rejected" ? "#dc2626" : "#666",
+  textTransform: "capitalize",
+});
+
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { applications, loading } = useApplications();
   const [stats, setStats] = useState({ total: 0, saved: 0, applied: 0, interview: 0, offer: 0, rejected: 0 });
 
@@ -22,195 +29,94 @@ export default function Dashboard() {
   const recentApps = applications?.slice(0, 5) || [];
 
   return (
-    <div style={styles.page}>
-      <div style={styles.header}>
+    <div style={s.page}>
+      <div style={s.header}>
         <div>
-          <h1 style={styles.title}>Dashboard</h1>
-          <p style={styles.greeting}>Welcome back, {user?.email?.split("@")[0] || "User"}!</p>
+          <h1 style={s.title}>Dashboard</h1>
+          <p style={s.subtitle}>{user?.email?.split("@")[0]}</p>
         </div>
-        <Link to="/applications/new" style={styles.btn}>
-          Add Application
-        </Link>
+        <div style={s.headerActions}>
+          <Link to="/applications/new" style={s.btn}>+ Add</Link>
+          <button onClick={logout} style={s.logoutBtn}>Logout</button>
+        </div>
       </div>
 
-      <div style={styles.statsGrid}>
-        <StatCard title="Total Applications" value={stats.total} icon="📊" color="#8b5cf6" />
-        <StatCard title="Saved" value={stats.saved} icon="💾" color="#a855f7" />
-        <StatCard title="Applied" value={stats.applied} icon="📤" color="#0ea5e9" />
-        <StatCard title="Interviews" value={stats.interview} icon="💼" color="#22c55e" />
-        <StatCard title="Offers" value={stats.offer} icon="🎉" color="#f59e0b" />
-        <StatCard title="Rejected" value={stats.rejected} icon="❌" color="#ef4444" />
+      <div style={s.stats}>
+        <div style={s.stat}><span style={s.statValue}>{stats.total}</span><span style={s.statLabel}>Total</span></div>
+        <div style={s.stat}><span style={s.statValue}>{stats.applied}</span><span style={s.statLabel}>Applied</span></div>
+        <div style={s.stat}><span style={s.statValue}>{stats.interview}</span><span style={s.statLabel}>Interviews</span></div>
+        <div style={s.stat}><span style={s.statValue}>{stats.offer}</span><span style={s.statLabel}>Offers</span></div>
+        <div style={s.stat}><span style={s.statValue}>{stats.rejected}</span><span style={s.statLabel}>Rejected</span></div>
       </div>
 
-      <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>Recent Applications</h2>
-        <div style={styles.recentGrid}>
-          {recentApps.length > 0 ? (
-            recentApps.map((app: any) => (
-              <div key={app.id} style={styles.recentCard}>
-                <div style={styles.recentInfo}>
-                  <h3 style={styles.recentTitle}>{app.company}</h3>
-                  <p style={styles.recentRole}>{app.title}</p>
-                  <span style={{ ...styles.statusBadge, textTransform: "uppercase" }}>{app.status}</span>
+      <div style={s.section}>
+        <div style={s.sectionHeader}>
+          <h2 style={s.sectionTitle}>Recent</h2>
+          <Link to="/applications" style={s.viewAll}>View all →</Link>
+        </div>
+
+        {recentApps.length > 0 ? (
+          <div style={s.list}>
+            {recentApps.map((app: any) => (
+              <Link to={`/applications/${app.id}`} key={app.id} style={s.listItem}>
+                <div>
+                  <div style={s.itemTitle}>{app.company}</div>
+                  <div style={s.itemSubtitle}>{app.title}</div>
                 </div>
-                <Link to={`/applications/${app.id}`} style={styles.viewLink}>View</Link>
-              </div>
-            ))
-          ) : (
-            <div style={styles.emptyState}>
-              <p style={styles.emptyText}>No applications yet. Start by adding your first application!</p>
-              <Link to="/applications/new" style={styles.btnSecondary}>Add Application</Link>
-            </div>
-          )}
-        </div>
+                <span style={badgeStyle(app.status)}>{app.status}</span>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div style={s.empty}>
+            <p style={s.emptyText}>No applications yet.</p>
+            <Link to="/applications/new" style={s.emptyLink}>Add your first →</Link>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function StatCard({ title, value, icon, color }: { title: string; value: number; icon: string; color: string }) {
-  return (
-    <div style={{ ...styles.statCard, borderLeft: `4px solid ${color}` }}>
-      <div style={styles.statIcon}>{icon}</div>
-      <div style={styles.statContent}>
-        <h3 style={styles.statTitle}>{title}</h3>
-        <p style={{ ...styles.statValue, color }}>{value}</p>
-      </div>
-    </div>
-  );
-}
-
-const styles: Record<string, React.CSSProperties> = {
-  page: {
-    padding: "24px",
-    minHeight: "100vh",
-    background: "linear-gradient(135deg, #0a0a0a 0%, #111111 100%)",
-    color: "#fafafa",
-  },
+const s: Record<string, React.CSSProperties> = {
+  page: { padding: "24px", maxWidth: "600px", margin: "0 auto" },
   header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: "48px",
-    flexWrap: "wrap",
-    gap: "16px",
+    display: "flex", justifyContent: "space-between", alignItems: "flex-start",
+    marginBottom: "32px",
   },
-  title: {
-    fontSize: "2rem",
-    fontWeight: 800,
-    marginBottom: "8px",
-  },
-  greeting: {
-    color: "#888",
-    fontSize: "1rem",
-  },
+  title: { fontSize: "1.25rem", fontWeight: 600 },
+  subtitle: { fontSize: "0.8125rem", color: "#999", marginTop: "2px" },
+  headerActions: { display: "flex", gap: "8px", alignItems: "center" },
   btn: {
-    background: "#8b5cf6",
-    color: "#fff",
-    padding: "10px 24px",
-    borderRadius: "12px",
-    fontWeight: 600,
-    textDecoration: "none",
-    transition: "all 0.2s ease",
+    background: "#111", color: "#fff", padding: "6px 12px",
+    borderRadius: "6px", fontSize: "0.8125rem", fontWeight: 500, textDecoration: "none",
   },
-  statsGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-    gap: "20px",
-    marginBottom: "48px",
+  logoutBtn: {
+    background: "none", border: "none", color: "#999", fontSize: "0.8125rem",
+    cursor: "pointer", padding: "6px 8px",
   },
-  statCard: {
-    background: "rgba(255,255,255,0.02)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "16px",
-    padding: "24px",
-    display: "flex",
-    alignItems: "center",
-    gap: "16px",
-    boxShadow: "0 4px 6px -1px rgba(0,0,0,0.3)",
+  stats: {
+    display: "flex", gap: "24px", marginBottom: "40px",
+    paddingBottom: "24px", borderBottom: "1px solid #e5e5e5",
   },
-  statIcon: {
-    fontSize: "2rem",
+  stat: { display: "flex", flexDirection: "column" },
+  statValue: { fontSize: "1.5rem", fontWeight: 600, lineHeight: 1 },
+  statLabel: { fontSize: "0.75rem", color: "#999", marginTop: "4px" },
+  section: { marginBottom: "32px" },
+  sectionHeader: {
+    display: "flex", justifyContent: "space-between", alignItems: "center",
+    marginBottom: "12px",
   },
-  statContent: {
-    flex: 1,
+  sectionTitle: { fontSize: "0.8125rem", fontWeight: 500, color: "#999", textTransform: "uppercase", letterSpacing: "0.05em" },
+  viewAll: { fontSize: "0.8125rem", color: "#999", textDecoration: "none" },
+  list: { display: "flex", flexDirection: "column" },
+  listItem: {
+    display: "flex", justifyContent: "space-between", alignItems: "center",
+    padding: "12px 0", borderBottom: "1px solid #f0f0f0", textDecoration: "none",
   },
-  statTitle: {
-    fontSize: "0.85rem",
-    color: "#888",
-    fontWeight: 500,
-    marginBottom: "4px",
-  },
-  statValue: {
-    fontSize: "1.75rem",
-    fontWeight: 700,
-  },
-  section: {
-    marginBottom: "48px",
-  },
-  sectionTitle: {
-    fontSize: "1.5rem",
-    fontWeight: 600,
-    marginBottom: "24px",
-  },
-  recentGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-    gap: "16px",
-  },
-  recentCard: {
-    background: "rgba(255,255,255,0.02)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "16px",
-    padding: "20px",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    transition: "all 0.2s ease",
-  },
-  recentInfo: {
-    flex: 1,
-  },
-  recentTitle: {
-    fontSize: "1.1rem",
-    fontWeight: 600,
-    marginBottom: "4px",
-  },
-  recentRole: {
-    fontSize: "0.9rem",
-    color: "#888",
-    marginBottom: "8px",
-  },
-  statusBadge: {
-    fontSize: "0.75rem",
-    fontWeight: 600,
-    padding: "4px 12px",
-    borderRadius: "9999px",
-    display: "inline-block",
-    textTransform: "uppercase",
-  },
-  viewLink: {
-    color: "#8b5cf6",
-    fontWeight: 600,
-    textDecoration: "none",
-    marginLeft: "16px",
-  },
-  emptyState: {
-    padding: "48px",
-    textAlign: "center",
-    gridColumn: "1 / -1",
-  },
-  emptyText: {
-    color: "#888",
-    marginBottom: "16px",
-  },
-  btnSecondary: {
-    background: "rgba(139, 92, 246, 0.1)",
-    color: "#8b5cf6",
-    padding: "10px 24px",
-    borderRadius: "12px",
-    fontWeight: 600,
-    textDecoration: "none",
-    border: "1px solid rgba(139, 92, 246, 0.3)",
-  },
+  itemTitle: { fontSize: "0.875rem", fontWeight: 500 },
+  itemSubtitle: { fontSize: "0.8125rem", color: "#999" },
+  empty: { padding: "24px 0", textAlign: "center" },
+  emptyText: { fontSize: "0.875rem", color: "#999", marginBottom: "8px" },
+  emptyLink: { fontSize: "0.875rem", color: "#111", textDecoration: "none", fontWeight: 500 },
 };

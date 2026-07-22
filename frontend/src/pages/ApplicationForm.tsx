@@ -14,19 +14,14 @@ interface FormData {
 }
 
 export default function ApplicationForm() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { applications, addApplication, updateApplication } = useApplications();
 
   const [formData, setFormData] = useState<FormData>({
-    company: "",
-    title: "",
-    location: "",
-    source: "Website",
-    status: "saved",
-    appliedDate: new Date().toISOString().split("T")[0],
-    notes: "",
-    link: "",
+    company: "", title: "", location: "", source: "Website",
+    status: "saved", appliedDate: new Date().toISOString().split("T")[0],
+    notes: "", link: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -37,14 +32,10 @@ export default function ApplicationForm() {
       const app = applications?.find(a => a.id === id);
       if (app) {
         setFormData({
-          company: app.company,
-          title: app.title,
-          location: app.location || "",
-          source: app.source,
-          status: app.status,
-          appliedDate: app.appliedDate,
-          notes: app.notes || "",
-          link: app.link || "",
+          company: app.company, title: app.title,
+          location: app.location || "", source: app.source,
+          status: app.status, appliedDate: app.appliedDate,
+          notes: app.notes || "", link: app.link || "",
         });
       }
     }
@@ -54,149 +45,122 @@ export default function ApplicationForm() {
     e.preventDefault();
     setLoading(true);
     setError("");
-
     try {
-      if (id) {
-        await updateApplication(id, formData);
-      } else {
-        await addApplication(formData);
-      }
+      if (id) { await updateApplication(id, formData); }
+      else { await addApplication(formData); }
       navigate("/applications");
     } catch (err: any) {
-      setError(err.message || "Failed to save application");
+      setError(err.message || "Failed to save");
     }
     setLoading(false);
   };
 
-  const statusOptions = [
-    { value: "saved", label: "Saved" },
-    { value: "applied", label: "Applied" },
-    { value: "interview", label: "Interview" },
-    { value: "offer", label: "Offer" },
-    { value: "rejected", label: "Rejected" },
-  ];
-
-  const sourceOptions = [
-    { value: "Website", label: "Website" },
-    { value: "LinkedIn", label: "LinkedIn" },
-    { value: "Indeed", label: "Indeed" },
-    { value: "Glassdoor", label: "Glassdoor" },
-    { value: "Referral", label: "Referral" },
-    { value: "Other", label: "Other" },
-  ];
-
   return (
-    <div style={styles.page}>
-      <div style={styles.container}>
-        <div style={styles.header}>
-          <h1 style={styles.title}>{id ? "Edit Application" : "New Application"}</h1>
-          <button onClick={() => navigate(-1)} style={styles.backBtn}>← Back</button>
-        </div>
+    <div style={s.page}>
+      <div style={s.container}>
+        <button onClick={() => navigate(-1)} style={s.back}>← Back</button>
+        <h1 style={s.title}>{id ? "Edit" : "New"} Application</h1>
 
-        {error && <div style={styles.error}>{error}</div>}
+        {error && <div style={s.error}>{error}</div>}
 
-        <form onSubmit={handleSubmit} style={styles.form}>
-          <div style={styles.row}>
-            <div style={styles.field}>
-              <label style={styles.label}>Company *</label>
+        <form onSubmit={handleSubmit} style={s.form}>
+          <div style={s.row}>
+            <div style={s.field}>
+              <label style={s.label}>Company *</label>
               <input
-                type="text"
-                placeholder="Company name"
+                type="text" placeholder="Company name"
                 value={formData.company}
                 onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                style={styles.input}
-                required
+                style={s.input} required
               />
             </div>
-            <div style={styles.field}>
-              <label style={styles.label}>Job Title *</label>
+            <div style={s.field}>
+              <label style={s.label}>Title *</label>
               <input
-                type="text"
-                placeholder="Job title"
+                type="text" placeholder="Job title"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                style={styles.input}
-                required
+                style={s.input} required
               />
             </div>
           </div>
 
-          <div style={styles.row}>
-            <div style={styles.field}>
-              <label style={styles.label}>Location</label>
+          <div style={s.row}>
+            <div style={s.field}>
+              <label style={s.label}>Location</label>
               <input
-                type="text"
-                placeholder="City, Country or Remote"
+                type="text" placeholder="City or Remote"
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                style={styles.input}
+                style={s.input}
               />
             </div>
-            <div style={styles.field}>
-              <label style={styles.label}>Source</label>
-              <select
-                value={formData.source}
-                onChange={(e) => setFormData({ ...formData, source: e.target.value })}
-                style={styles.input}
-              >
-                {sourceOptions.map(opt => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div style={styles.row}>
-            <div style={styles.field}>
-              <label style={styles.label}>Status</label>
+            <div style={s.field}>
+              <label style={s.label}>Status</label>
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                style={styles.input}
+                style={s.input}
               >
-                {statusOptions.map(opt => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
+                <option value="saved">Saved</option>
+                <option value="applied">Applied</option>
+                <option value="interview">Interview</option>
+                <option value="offer">Offer</option>
+                <option value="rejected">Rejected</option>
               </select>
             </div>
-            <div style={styles.field}>
-              <label style={styles.label}>Applied Date</label>
+          </div>
+
+          <div style={s.row}>
+            <div style={s.field}>
+              <label style={s.label}>Source</label>
+              <select
+                value={formData.source}
+                onChange={(e) => setFormData({ ...formData, source: e.target.value })}
+                style={s.input}
+              >
+                <option value="Website">Website</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="Indeed">Indeed</option>
+                <option value="Referral">Referral</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div style={s.field}>
+              <label style={s.label}>Date</label>
               <input
                 type="date"
                 value={formData.appliedDate}
                 onChange={(e) => setFormData({ ...formData, appliedDate: e.target.value })}
-                style={styles.input}
+                style={s.input}
               />
             </div>
           </div>
 
-          <div style={styles.field}>
-            <label style={styles.label}>Job Link</label>
+          <div style={s.field}>
+            <label style={s.label}>Link</label>
             <input
-              type="url"
-              placeholder="https://..."
+              type="url" placeholder="https://..."
               value={formData.link}
               onChange={(e) => setFormData({ ...formData, link: e.target.value })}
-              style={styles.input}
+              style={s.input}
             />
           </div>
 
-          <div style={styles.field}>
-            <label style={styles.label}>Notes</label>
+          <div style={s.field}>
+            <label style={s.label}>Notes</label>
             <textarea
-              placeholder="Add notes about this application..."
+              placeholder="Optional notes..."
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              style={{ ...styles.input, minHeight: "120px", resize: "vertical" }}
+              style={{ ...s.input, minHeight: "80px", resize: "vertical" }}
             />
           </div>
 
-          <div style={styles.actions}>
-            <button type="button" onClick={() => navigate("/applications")} style={styles.cancelBtn}>
-              Cancel
-            </button>
-            <button type="submit" style={styles.submitBtn} disabled={loading}>
-              {loading ? "Saving..." : "Save Application"}
+          <div style={s.actions}>
+            <button type="button" onClick={() => navigate("/applications")} style={s.cancelBtn}>Cancel</button>
+            <button type="submit" style={s.submitBtn} disabled={loading}>
+              {loading ? "Saving..." : "Save"}
             </button>
           </div>
         </form>
@@ -205,107 +169,30 @@ export default function ApplicationForm() {
   );
 }
 
-const styles: Record<string, React.CSSProperties> = {
-  page: {
-    minHeight: "100vh",
-    background: "linear-gradient(135deg, #0a0a0a 0%, #111111 100%)",
-    padding: "24px",
-    color: "#fafafa",
-  },
-  container: {
-    maxWidth: "600px",
-    margin: "0 auto",
-  },
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: "32px",
-    flexWrap: "wrap",
-    gap: "16px",
-  },
-  title: {
-    fontSize: "1.5rem",
-    fontWeight: 600,
-  },
-  backBtn: {
-    background: "none",
-    border: "none",
-    color: "#8b5cf6",
-    cursor: "pointer",
-    fontWeight: 500,
-    textDecoration: "none",
-    padding: 0,
-    fontSize: "0.95rem",
-  },
-  error: {
-    background: "rgba(239, 68, 68, 0.1)",
-    border: "1px solid rgba(239, 68, 68, 0.3)",
-    color: "#f87171",
-    padding: "12px",
-    borderRadius: "12px",
-    marginBottom: "24px",
-  },
-  form: {
-    background: "rgba(255,255,255,0.02)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "16px",
-    padding: "32px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "24px",
-  },
-  row: {
-    display: "flex",
-    gap: "16px",
-    flexWrap: "wrap",
-  },
-  field: {
-    flex: 1,
-    minWidth: "200px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "6px",
-  },
-  label: {
-    fontSize: "0.9rem",
-    fontWeight: 500,
-    color: "#fff",
-  },
+const s: Record<string, React.CSSProperties> = {
+  page: { padding: "24px", maxWidth: "480px", margin: "0 auto" },
+  container: {},
+  back: { background: "none", border: "none", color: "#999", fontSize: "0.8125rem", cursor: "pointer", padding: 0, marginBottom: "16px", display: "block" },
+  title: { fontSize: "1.25rem", fontWeight: 600, marginBottom: "24px" },
+  form: { display: "flex", flexDirection: "column", gap: "16px" },
+  row: { display: "flex", gap: "12px" },
+  field: { flex: 1, display: "flex", flexDirection: "column", gap: "4px" },
+  label: { fontSize: "0.8125rem", fontWeight: 500 },
   input: {
-    padding: "12px 16px",
-    background: "rgba(255,255,255,0.05)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "12px",
-    color: "#fafafa",
-    fontSize: "1rem",
-    outline: "none",
-    transition: "border-color 0.2s",
-    width: "100%",
+    padding: "8px 12px", background: "#fafafa", border: "1px solid #e5e5e5",
+    borderRadius: "6px", fontSize: "0.8125rem", color: "#111", outline: "none",
   },
-  actions: {
-    display: "flex",
-    gap: "12px",
-    justifyContent: "flex-end",
-    marginTop: "16px",
-  },
+  actions: { display: "flex", gap: "8px", justifyContent: "flex-end", marginTop: "8px" },
   cancelBtn: {
-    background: "rgba(255,255,255,0.05)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    color: "#888",
-    padding: "10px 20px",
-    borderRadius: "12px",
-    cursor: "pointer",
-    fontWeight: 500,
+    background: "none", border: "1px solid #e5e5e5", padding: "8px 16px",
+    borderRadius: "6px", fontSize: "0.8125rem", cursor: "pointer",
   },
   submitBtn: {
-    background: "#8b5cf6",
-    color: "#fff",
-    border: "none",
-    padding: "10px 24px",
-    borderRadius: "12px",
-    cursor: "pointer",
-    fontWeight: 600,
-    transition: "all 0.2s ease",
+    background: "#111", color: "#fff", border: "none", padding: "8px 16px",
+    borderRadius: "6px", fontSize: "0.8125rem", fontWeight: 500, cursor: "pointer",
+  },
+  error: {
+    background: "#fef2f2", color: "#dc2626", padding: "10px 12px",
+    borderRadius: "6px", fontSize: "0.8125rem", marginBottom: "16px",
   },
 };

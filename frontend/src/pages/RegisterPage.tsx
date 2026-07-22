@@ -29,178 +29,86 @@ export default function RegisterPage() {
   };
 
   return (
-    <div style={styles.page}>
-      <div style={styles.container}>
-        <div style={styles.logo}>
-          <span style={styles.logoMark}>C</span>
-          <span style={styles.logoText}>CareerTrack</span>
-          <span style={styles.logoSub}>Lite</span>
-        </div>
-        <div style={styles.card}>
-          <h1 style={styles.title}>Create Account</h1>
-          <p style={styles.subtitle}>Start tracking your job search today</p>
-          {error && <div style={styles.error}>{error}</div>}
-          <form onSubmit={handleSubmit} style={styles.form}>
-            <div style={styles.field}>
-              <label style={styles.label}>Email</label>
-              <input
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                style={styles.input}
-                required
-              />
-            </div>
-            <div style={styles.field}>
-              <label style={styles.label}>Password</label>
-              <input
-                type="password"
-                placeholder="Create a password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                style={styles.input}
-                required
-              />
-            </div>
-            <div style={styles.field}>
-              <label style={styles.label}>Confirm Password</label>
-              <input
-                type="password"
-                placeholder="Confirm your password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                style={styles.input}
-                required
-              />
-            </div>
-            <button type="submit" style={styles.btn} disabled={loading}>
-              {loading ? "Creating Account..." : "Create Account"}
-            </button>
-          </form>
-          <div style={styles.footer}>
-            <p>Already have an account?</p>
-            <Link to="/login" style={styles.link}>Sign in</Link>
+    <div style={s.page}>
+      <div style={s.container}>
+        <Link to="/" style={s.back}>← Back</Link>
+        <h1 style={s.title}>Create account</h1>
+        <p style={s.subtitle}>Start tracking your job search.</p>
+
+        {error && <div style={s.error}>{error}</div>}
+
+        <form onSubmit={handleSubmit} style={s.form}>
+          <div style={s.field}>
+            <label style={s.label}>Email</label>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              style={s.input}
+              required
+            />
           </div>
-        </div>
+          <div style={s.field}>
+            <label style={s.label}>Password</label>
+            <input
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              style={s.input}
+              required
+            />
+          </div>
+          <div style={s.field}>
+            <label style={s.label}>Confirm Password</label>
+            <input
+              type="password"
+              placeholder="••••••••"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              style={s.input}
+              required
+            />
+          </div>
+          <button type="submit" style={s.btn} disabled={loading}>
+            {loading ? "Creating..." : "Create Account"}
+          </button>
+        </form>
+
+        <p style={s.footer}>
+          Already have an account? <Link to="/login" style={s.link}>Sign in</Link>
+        </p>
       </div>
     </div>
   );
 }
 
-const styles: Record<string, React.CSSProperties> = {
+const s: Record<string, React.CSSProperties> = {
   page: {
-    minHeight: "100vh",
-    background: "linear-gradient(135deg, #0a0a0a 0%, #111111 100%)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: "24px",
+    minHeight: "100vh", display: "flex", alignItems: "center",
+    justifyContent: "center", padding: "24px",
   },
-  container: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    gap: "32px",
-    maxWidth: "500px",
-    width: "100%",
-  },
-  logo: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    justifyContent: "center",
-  },
-  logoMark: {
-    fontSize: "2rem",
-    fontWeight: "800",
-  },
-  logoText: {
-    fontSize: "2rem",
-    fontWeight: "700",
-    color: "#fff",
-  },
-  logoSub: {
-    fontSize: "1.5rem",
-    color: "#8b5cf6",
-    fontWeight: "400",
-  },
-  card: {
-    background: "rgba(255,255,255,0.02)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "20px",
-    padding: "48px 32px",
-    width: "100%",
-    boxShadow: "0 25px 50px -12px rgba(0,0,0,0.5)",
-  },
-  title: {
-    fontSize: "2rem",
-    fontWeight: 800,
-    textAlign: "center",
-    marginBottom: "8px",
-  },
-  subtitle: {
-    fontSize: "1rem",
-    color: "#888",
-    textAlign: "center",
-    marginBottom: "32px",
-  },
-  form: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "24px",
-  },
-  field: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "6px",
-  },
-  label: {
-    fontSize: "0.9rem",
-    fontWeight: 500,
-    color: "#fff",
-  },
+  container: { width: "100%", maxWidth: "320px" },
+  back: { fontSize: "0.8125rem", color: "#999", textDecoration: "none", display: "inline-block", marginBottom: "32px" },
+  title: { fontSize: "1.5rem", fontWeight: 600, marginBottom: "4px" },
+  subtitle: { fontSize: "0.875rem", color: "#666", marginBottom: "32px" },
+  form: { display: "flex", flexDirection: "column", gap: "16px" },
+  field: { display: "flex", flexDirection: "column", gap: "4px" },
+  label: { fontSize: "0.8125rem", fontWeight: 500 },
   input: {
-    padding: "14px 16px",
-    background: "rgba(255,255,255,0.05)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "12px",
-    color: "#fafafa",
-    fontSize: "1rem",
-    outline: "none",
-    transition: "border-color 0.2s",
+    padding: "10px 12px", background: "#fafafa", border: "1px solid #e5e5e5",
+    borderRadius: "6px", fontSize: "0.875rem", color: "#111", outline: "none",
   },
   btn: {
-    background: "#8b5cf6",
-    color: "#fff",
-    padding: "14px",
-    borderRadius: "12px",
-    fontWeight: 600,
-    fontSize: "1rem",
-    transition: "all 0.2s ease",
-    cursor: "pointer",
+    background: "#111", color: "#fff", border: "none", padding: "10px",
+    borderRadius: "6px", fontSize: "0.875rem", fontWeight: 500,
+    cursor: "pointer", marginTop: "8px",
   },
-  footer: {
-    marginTop: "24px",
-    paddingTop: "24px",
-    borderTop: "1px solid rgba(255,255,255,0.1)",
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    justifyContent: "center",
-  },
-  link: {
-    color: "#8b5cf6",
-    fontWeight: 600,
-    textDecoration: "none",
-  },
+  footer: { marginTop: "24px", fontSize: "0.8125rem", color: "#666", textAlign: "center" },
+  link: { color: "#111", fontWeight: 500, textDecoration: "none" },
   error: {
-    background: "rgba(239, 68, 68, 0.1)",
-    border: "1px solid rgba(239, 68, 68, 0.3)",
-    color: "#f87171",
-    padding: "12px",
-    borderRadius: "12px",
-    marginBottom: "24px",
-    textAlign: "center",
+    background: "#fef2f2", color: "#dc2626", padding: "10px 12px",
+    borderRadius: "6px", fontSize: "0.8125rem", marginBottom: "16px",
   },
 };
